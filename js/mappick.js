@@ -7,7 +7,7 @@
 // pin can go anywhere, not just on the maps the phone has: the caller offers
 // to download the area around a spot outside them.
 
-import { CLASS_COLOR } from './runs.js?v=1125.2219-5046fd2';
+import { CLASS_COLOR } from './runs.js?v=1216.1736-8367805';
 
 const LIFT = '#9b4dff';
 const ROUTE = '#ffd84a';
@@ -23,7 +23,7 @@ export const MAP_TYPES = {
 const TYPE_KEY = 'ridgeline.mapType';
 
 /** Shaded relief of a grid, one canvas pixel per cell. Cached on the grid. */
-function relief(g) {
+export function relief(g) {
   if (g._relief) return g._relief;
   const { cols, rows, data, unit, cellE, cellN } = g;
   let lo = Infinity, hi = -Infinity;

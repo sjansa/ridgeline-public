@@ -13,3 +13,12 @@ export async function ask(message, yes = 'OK', no = 'Cancel', title = '') {
   }
   return window.confirm(title ? `${title}\n\n${message}` : message);
 }
+
+/** A notice with one button (OK), as the phone's own alert; the browser's alert() elsewhere. */
+export async function tell(message, title = '', ok = 'OK') {
+  if (native()) {
+    try { await window.Capacitor.nativePromise('Ask', 'confirm', { title, message, yes: ok, no: '' }); return; }
+    catch { /* fall through */ }
+  }
+  window.alert(title ? `${title}\n\n${message}` : message);
+}

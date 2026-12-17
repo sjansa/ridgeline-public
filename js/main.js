@@ -1,31 +1,53 @@
 // main.js -- app shell: modes (camera / demo / photo), the frame loop, and
 // the alignment state that ties the sensors to the terrain model.
 
-import { buildPano, chainCrests, panoLook, D2R } from './terrain.js?v=1125.2219-5046fd2';
-import { loadPack, prepareFeatures, buildOwnership, buildSlope, SLOPE_SCALES, slopeColor, MAX_REACH } from './runs.js?v=1125.2219-5046fd2';
-import { Camera, IDENT, matMul, matT, rotFromYPR, yprFromRot, yawMat, pitchRollMat, orthonormalize } from './camera.js?v=1125.2219-5046fd2';
-import { analyzeFrame, alignModel, solveAlignment } from './align.js?v=1125.2219-5046fd2';
-import { renderSim } from './sim.js?v=1125.2219-5046fd2';
-import { PhotoPano, ALTA, minFn, clampView } from './photodemo.js?v=1125.2219-5046fd2';
-import { LiftRide } from './liftride.js?v=1125.2219-5046fd2';
-import { LIVE, ZOOMS, liveSolveOpts, applySolve, solveEvery, StandFollow, metersApart } from './live.js?v=1125.2219-5046fd2';
-import { Barometer } from './barometer.js?v=1125.2219-5046fd2';
-import { watchScreenshots, stack } from './screenshot.js?v=1125.2219-5046fd2';
-import { Drawer } from './drawer.js?v=1125.2219-5046fd2';
-import { ask } from './ask.js?v=1125.2219-5046fd2';
-import { Shader, buildScene, drawOverlay, aimLifts, sceneRoute, scenePlaces } from './render.js?v=1125.2219-5046fd2';
-import { buildNetwork, planRoute, routeProgress, legText, featKey, OFF_ROUTE_M, ARRIVED_M, CLS_WORD } from './route.js?v=1125.2219-5046fd2';
-import { ICONS, loadPlaces, savePlaces, newPlace, shareLinks, parseShare } from './places.js?v=1125.2219-5046fd2';
-import { startCamera, listCameras, cameraZoom, Orientation, watchPosition } from './sensors.js?v=1125.2219-5046fd2';
-import { photoLens, describeCamera, zoomSteps } from './lens.js?v=1125.2219-5046fd2';
-import { pickOnMap } from './mappick.js?v=1125.2219-5046fd2';
-import { relocate } from './relocate.js?v=1125.2219-5046fd2';
-import { parseExif } from './exif.js?v=1125.2219-5046fd2';
-import { PowerLog } from './power.js?v=1125.2219-5046fd2';
-import { loadCatalog, savedAreas, areaAt, openArea, saveBuilt, removeArea, storageUse } from './store.js?v=1125.2219-5046fd2';
-import { in3dep, nearRadius, tilesFor, tilesInBox, ensureTiles, haveTiles, nearGrid, saveBox, unpin, pinned, boxAround as nearBox, SAVE_KM, TILE_BYTES, ATTRIBUTION as NEAR_ATTRIBUTION } from './near.js?v=1125.2219-5046fd2';
-import { sendFeedback, shrink, MAX_SHOTS } from './feedback.js?v=1125.2219-5046fd2';
-import { buildArea, checkBbox, estimate, bboxKm, AREA_MIN_KM, AREA_MAX_KM } from './build.js?v=1125.2219-5046fd2';
+import { buildPano, chainCrests, panoLook, D2R } from './terrain.js?v=1216.1736-8367805';
+import { loadPack, prepareFeatures, buildOwnership, buildSlope, SLOPE_SCALES, slopeColor, MAX_REACH } from './runs.js?v=1216.1736-8367805';
+import { Camera, IDENT, matMul, matT, rotFromYPR, yprFromRot, yawMat, pitchRollMat, orthonormalize } from './camera.js?v=1216.1736-8367805';
+import { analyzeFrame, alignModel, solveAlignment } from './align.js?v=1216.1736-8367805';
+import { renderSim } from './sim.js?v=1216.1736-8367805';
+import { PhotoPano, ALTA, minFn, clampView } from './photodemo.js?v=1216.1736-8367805';
+import { LiftRide } from './liftride.js?v=1216.1736-8367805';
+import { LIVE, ZOOMS, liveSolveOpts, applySolve, solveEvery, StandFollow, metersApart } from './live.js?v=1216.1736-8367805';
+import { Barometer } from './barometer.js?v=1216.1736-8367805';
+import { watchScreenshots, stack } from './screenshot.js?v=1216.1736-8367805';
+import { Drawer } from './drawer.js?v=1216.1736-8367805';
+import { ask } from './ask.js?v=1216.1736-8367805';
+import { Shader, buildScene, drawOverlay, aimLifts, sceneRoute, scenePlaces } from './render.js?v=1216.1736-8367805';
+import { buildNetwork, planRoute, routeProgress, legText, featKey, OFF_ROUTE_M, ARRIVED_M, CLS_WORD } from './route.js?v=1216.1736-8367805';
+import { ICONS, loadPlaces, savePlaces, newPlace, shareLinks, parseShare } from './places.js?v=1216.1736-8367805';
+import { startCamera, listCameras, cameraZoom, Orientation, watchPosition } from './sensors.js?v=1216.1736-8367805';
+import { photoLens, describeCamera, zoomSteps } from './lens.js?v=1216.1736-8367805';
+import { pickOnMap } from './mappick.js?v=1216.1736-8367805';
+import { relocate } from './relocate.js?v=1216.1736-8367805';
+import { parseExif } from './exif.js?v=1216.1736-8367805';
+import { PowerLog } from './power.js?v=1216.1736-8367805';
+import { loadCatalog, savedAreas, areaAt, openArea, saveBuilt, removeArea, storageUse } from './store.js?v=1216.1736-8367805';
+import { in3dep, nearRadius, tilesFor, tilesInBox, ensureTiles, haveTiles, nearGrid, saveBox, unpin, pinned, boxAround as nearBox, SAVE_KM, TILE_BYTES, ATTRIBUTION as NEAR_ATTRIBUTION } from './near.js?v=1216.1736-8367805';
+import { sendFeedback, feedbackStatus, flushFeedback, shrink, MAX_SHOTS } from './feedback.js?v=1216.1736-8367805';
+import { buildArea, checkBbox, estimate, bboxKm, AREA_MIN_KM, AREA_MAX_KM } from './build.js?v=1216.1736-8367805';
+import { initIcons } from './icons.js?v=1216.1736-8367805';
+import { useNativeLocation } from './geoloc.js?v=1216.1736-8367805';
+import { initDays } from './days.js?v=1216.1736-8367805';
+import { initAreaView } from './areaview.js?v=1216.1736-8367805';
+import { units, setUnits, fmtDist, fmtHeight } from './units.js?v=1216.1736-8367805';
+
+// Standard icons (~/.claude/app-dev.md, Icons): meaning -> SF Symbol (iOS app) and Material Symbol (web, Android)
+const ICON_MAP = {
+  runs: { sf: 'figure.skiing.downhill', md: 'downhill_skiing' },
+  lifts: { sf: 'cablecar', md: 'gondola_lift' },
+  ridges: { sf: 'mountain.2', md: 'landscape' },
+  labels: { sf: 'tag', md: 'label' },
+  menu: { sf: 'slider.horizontal.3', md: 'tune' },
+  close: { sf: 'xmark', md: 'close' },
+  layers: { sf: 'square.3.layers.3d', md: 'layers' },
+  share: { sf: 'square.and.arrow.up', md: 'ios_share' },
+  toward: { sf: 'location.north.fill', md: 'navigation' },
+  play: { sf: 'play.fill', md: 'play_arrow' },
+  pause: { sf: 'pause.fill', md: 'pause' },
+};
+initIcons(ICON_MAP);
+useNativeLocation();
 
 if ('serviceWorker' in navigator) {
   addEventListener('load', async () => {
@@ -115,6 +137,21 @@ async function boot() {
   status('Ready');
   startLoad(null);
   for (const p of S.pending.splice(0)) p();
+  days = initDays({ $, catalog: () => S.catalog || [], areaData, status, drawer, showTab });
+}
+
+// Run tracking (days.js): an area's map for a recorded day, the open one or one saved on the phone.
+let days = null, otherArea = null;
+async function areaData(id) {
+  const of = (pack, area) => ({ grid: pack.terrain.fine, prep: pack === S.pack ? S.prep : prepareFeatures(pack.features, pack.terrain), elev: (lat, lon) => pack.terrain.elev(lon, lat), name: area.name });
+  if (S.pack && S.area?.id === id) return of(S.pack, S.area);
+  if (otherArea?.id === id) return otherArea.data;
+  const area = S.catalog?.find(a => a.id === id);
+  if (!area || !(await savedAreas(S.catalog))[id]) return null;
+  const src = await openArea(area, null), pack = await loadPack(src.base, src.fetchBin, src.fetchJson);
+  await src.finish();
+  otherArea = { id, data: of(pack, area) };
+  return otherArea.data;
 }
 
 /** The loading line on the start screen: text and a fraction (null: indeterminate), or null when done. */
@@ -171,7 +208,11 @@ async function listAreas() {
     const cur = a.id === S.area.id, mb = `${(a.bytes / 1e6).toFixed(0)} MB`;
     sub.textContent = (cur ? `${mb} · in use` : saved[a.id] ? `${mb} · on this phone` : `${mb} · not downloaded`) + (a.near ? ' · 1 m middle' : '');
     txt.append(name, sub);
-    const use = document.createElement('button'), del = document.createElement('button');
+    const acts = document.createElement('div'), open = document.createElement('button'), use = document.createElement('button'), del = document.createElement('button');
+    acts.className = 'acts';
+    open.className = 'btn'; open.textContent = 'Open'; open.hidden = !saved[a.id];
+    open.setAttribute('aria-label', `Open ${a.name} in 3D`);
+    open.onclick = () => openAreaMap(a, open);
     use.className = 'btn'; use.textContent = saved[a.id] ? 'Use' : 'Get'; use.disabled = cur;
     use.onclick = () => chooseArea(a);
     del.className = 'btn danger'; del.textContent = 'Delete'; del.disabled = cur || !saved[a.id];
@@ -187,13 +228,37 @@ async function listAreas() {
       if (a.custom) S.catalog = S.catalog.filter(x => x.id !== a.id);
       await listAreas();
     };
-    row.append(txt, use, del);
+    acts.append(open, use, del);
+    row.append(txt, acts);
     return row;
   }));
   const use = await storageUse();
   $('storage').textContent = use?.used != null
     ? `Saved maps and app data use ${(use.used / 1e6).toFixed(0)} MB on this phone. The map in use cannot be deleted; switch to another first.`
     : 'The map in use cannot be deleted; switch to another first.';
+}
+/** Menu > Maps > Open: look over a saved area in 3D (areaview.js), without switching to it. */
+let areaView = null;
+async function openAreaMap(a, btn) {
+  if (btn.disabled) return;
+  btn.disabled = true;
+  try {
+    const data = await areaData(a.id);
+    if (!data) throw new Error('This map is not on this phone.');
+    areaView ??= initAreaView({ $, freeCamera, onClose: () => { drawer.open(); showTab('maps'); } });
+    drawer.close();
+    await areaView(data);
+  } catch (err) { status(`Could not open that map: ${err.message || err}`, 'bad'); }
+  finally { btn.disabled = false; }
+}
+/** AR needs the phone's camera: stop the live view's; the function returned starts it again. */
+async function freeCamera() {
+  if (S.mode !== 'live' || !stream) return () => {};
+  stream.getTracks().forEach(t => t.stop()); stream = null;
+  return async () => {
+    if (S.mode !== 'live') return;
+    try { await openCamera(); syncZoom(); } catch (err) { status(`Could not open the camera: ${err.message || err}`, 'bad'); }
+  };
 }
 async function chooseArea(a) {
   try {
@@ -397,7 +462,7 @@ function setViewpoint(lat, lon) {
       S.demo.dirty = true; S.lastSolve = 0;
       if (S.afterBuild) { const f = S.afterBuild; S.afterBuild = null; f(); }
       else status(S.mode === 'demo' ? 'Demo view. Drag to look around.'
-        : S.mode === 'photo' && S.photoAcc > PHOTO_ACC_POOR ? `Looking for the skyline… This photo's GPS is only good to ±${Math.round(S.photoAcc)} m: Menu > View sets the spot on a map.`
+        : S.mode === 'photo' && S.photoAcc > PHOTO_ACC_POOR ? `Looking for the skyline… This photo's GPS is only good to ±${fmtDist(S.photoAcc)}: Menu > View sets the spot on a map.`
           : 'Looking for the skyline…');
     } catch (e) { status(e.message, 'bad'); }
     S.building = false;
@@ -519,6 +584,7 @@ function setZoom(shown) {
   if (S.mode !== 'live') return;
   const [lo, hi] = zoomLimits(), z = S.camera.zoom;
   const v = Math.min(hi, Math.max(lo, shown)) / S.camera.mult;
+  try { localStorage.setItem('ridgeline.zoom', String(Math.min(hi, Math.max(lo, shown)))); } catch { /* not kept */ }
   if (z) {
     // The camera crops (or changes lens); the overlay's focal length follows.
     S.cam.fn *= v / S.camera.zoomValue; S.camera.zoomValue = v; z.set(v);
@@ -553,34 +619,51 @@ function syncZoom() {
   });
 }
 
-/** Open a back camera (the saved choice, the given one, or the browser's default) and read what it can do. */
+/** Open a back camera and read what it can do. The given one; else, on a cold start or after 15
+ *  minutes away, the widest lens at its widest; else the lens and zoom used last. */
+let wideNext = true;
+const WIDE_AFTER_MS = 15 * 60e3;
 async function openCamera(deviceId) {
   stream?.getTracks().forEach(t => t.stop());
   stream = await startCamera(video, deviceId);
   let track = stream.getVideoTracks()[0];
   const cams = await listCameras();
+  const wide = !deviceId && wideNext;
   if (!deviceId) {
-    // First open: names are readable only now. Go back to the lens used last time.
+    // Names are readable only now.
     let want = null;
-    try { want = localStorage.getItem('ridgeline.camera'); } catch { /* no memory */ }
-    const saved = want && cams.find(c => c.label === want);
-    if (saved && saved.deviceId !== track.getSettings().deviceId) {
+    if (wide) {
+      // the camera with the widest view; of equals, one that spans several lenses (it can zoom in)
+      const rank = c => describeCamera(c.label).mult - (/triple|dual wide/i.test(c.label) ? 0.01 : 0);
+      want = cams.slice().sort((a, b) => rank(a) - rank(b))[0];
+    } else {
+      let label = null;
+      try { label = localStorage.getItem('ridgeline.camera'); } catch { /* no memory */ }
+      want = label && cams.find(c => c.label === label);
+    }
+    if (want && want.deviceId !== track.getSettings().deviceId) {
       try {
         stream.getTracks().forEach(t => t.stop());
-        stream = await startCamera(video, saved.deviceId);
+        stream = await startCamera(video, want.deviceId);
       } catch { stream = await startCamera(video); }
       track = stream.getVideoTracks()[0];
     }
   }
+  wideNext = false;
   const id = track.getSettings().deviceId, idx = Math.max(0, cams.findIndex(c => c.deviceId === id));
   const label = cams[idx]?.label || track.label || '';
   const d = describeCamera(label, idx), zoom = cameraZoom(stream);
   S.camera = { key: (label || 'default').replace(/[^\w]+/g, '_'), label, mult: d.mult, zoom, zoomValue: zoom ? zoom.value : 1 };
   S.softZoom = 1; S.lensFor = null;
-  // A camera that covers several lenses opens on its widest: start at the main lens (1x).
-  if (zoom && d.mult < 1 && zoom.max * d.mult >= 1 && Math.abs(zoom.value * d.mult - 1) > 0.05) {
-    S.camera.zoomValue = 1 / d.mult; zoom.set(S.camera.zoomValue);
+  if (zoom) {
+    // widest: the camera's least zoom; else the zoom used last (as shown, 0.5x, 1x, 2x...)
+    let shown = null;
+    if (!wide && !deviceId) { try { shown = +localStorage.getItem('ridgeline.zoom') || null; } catch { /* none */ } }
+    const v = wide ? zoom.min : shown ? Math.min(zoom.max, Math.max(zoom.min, shown / d.mult)) : zoom.value;
+    if (Math.abs(v - zoom.value) > 0.01) { S.camera.zoomValue = v; zoom.set(v); }
   }
+  // what is on screen now is "the view used last"
+  try { localStorage.setItem('ridgeline.camera', label); localStorage.setItem('ridgeline.zoom', String(S.camera.zoomValue * d.mult)); } catch { /* not kept */ }
   const sel = $('lens');
   sel.replaceChildren(...cams.map((c, i) => {
     const o = document.createElement('option');
@@ -749,7 +832,7 @@ async function loadPhoto(file) {
   S.photoAcc = 0; S.photoUp = 0; S.anchors = []; setFix(false);
   if (inMap) {
     pos = [exif.lat, exif.lon]; S.photoAcc = S.photoFix.acc ?? PHOTO_ACC_UNKNOWN;
-    note = S.photoFix.acc != null ? `Photo location read from EXIF (±${Math.round(S.photoFix.acc)} m).` : 'Photo location read from EXIF.';
+    note = S.photoFix.acc != null ? `Photo location read from EXIF (±${fmtDist(S.photoFix.acc)}).` : 'Photo location read from EXIF.';
     if (S.photoAcc > PHOTO_ACC_POOR) note += ' That is rough: set the spot on the map under Menu > View.';
     yaw = exif.direction != null ? exif.direction + (exif.directionRef === 'M' ? orient.declination : 0) : 0;
   }
@@ -778,7 +861,7 @@ async function loadPhoto(file) {
 function photoPosText(how) {
   const f = S.photoFix;
   $('photoPosVal').textContent = how === 'fixed' ? 'spot moved to fit pinned lines' : how === 'map' ? 'spot set on the map'
-    : how === 'GPS' ? `GPS${f?.acc != null ? ` ±${Math.round(f.acc)} m` : ''}` : 'no GPS: list spot';
+    : how === 'GPS' ? `GPS${f?.acc != null ? ` ±${fmtDist(f.acc)}` : ''}` : 'no GPS: list spot';
 }
 
 // ------------------------------------------- photo: fix a line, move the spot
@@ -851,7 +934,7 @@ function runRelocate() {
   S.yawCorr = 0; S.camCorr = orthonormalize(matMul(r.R, matT(S.sensorR)));
   S.locked = true; S.settled = 3; S.holdUntil = 0;
   const px = Math.round(r.after * v.fw / v.dpr);
-  const msg = `Moved the spot ${Math.round(r.moved)} m${r.up >= 3 ? `, ${Math.round(r.up)} m above the ground (taken from a lift?)` : ''}. `
+  const msg = `Moved the spot ${fmtDist(r.moved)}${r.up >= 3 ? `, ${fmtHeight(r.up)} above the ground (taken from a lift?)` : ''}. `
     + `${S.anchors.length > 1 ? 'Pinned lines are' : 'The pinned line is'} ${px <= 2 ? 'on target' : `within ${px} px`}.`;
   S.photoNote = msg;
   photoPosText('fixed');
@@ -894,7 +977,7 @@ function usePhotoSpot(got) {
   S.photoAcc = got.acc; S.photoUp = 0;
   S.photoHasCompass = false;
   resetAlignment();
-  S.photoNote = `Spot set on the map (±${Math.round(got.acc)} m); searching every direction for the skyline.${S.photoLensNote || ''}`;
+  S.photoNote = `Spot set on the map (±${fmtDist(got.acc)}); searching every direction for the skyline.${S.photoLensNote || ''}`;
   photoPosText('map');
   setViewpoint(got.lat, got.lon);
 }
@@ -907,7 +990,7 @@ const slopeAt = (lon, lat) => { const c = S.pack.terrain.fine.cell(lon, lat); re
 const network = () => (S.net ||= buildNetwork(S.prep, S.pack.terrain, slopeAt));
 /** Where you are: the GPS fix in camera mode, else the spot you are looking from. */
 const hereNow = () => (S.mode === 'live' && S.gps ? { lat: S.gps.lat, lon: S.gps.lon } : S.origin);
-const fmtM = m => (m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.max(10, Math.round(m / 10) * 10)} m`);
+const fmtM = fmtDist;
 const fmtT = t => (t < 90 ? '1 min' : t < 3600 ? `${Math.round(t / 60)} min` : `${Math.floor(t / 3600)} h ${Math.round((t % 3600) / 60)} min`);
 const flatM = (a, b) => Math.hypot((b.lat - a.lat) * 110540, (b.lon - a.lon) * 111320 * Math.cos(a.lat * D2R));
 const placeMsg = t => { $('placeMsg').textContent = t; };
@@ -927,23 +1010,21 @@ function listPlaces() {
   const box = $('places'), here = hereNow();
   if (!S.places.length) { box.replaceChildren(mk('p', 'legend', 'No spots yet. Save where you parked, or where to meet.')); return; }
   box.replaceChildren(...S.places.map(p => {
-    const row = mk('div', 'place'), txt = mk('div');
+    const row = mk('div', 'place'), txt = mk('div', 'name'), acts = mk('div', 'acts');
     const ico = mk('span', 'ico', ICONS[p.icon]?.emoji || '📍');
     let sub = '';
     if (here) {
       const d = flatM(here, p), z0 = S.pack.terrain.elev(here.lon, here.lat), z1 = S.pack.terrain.elev(p.lon, p.lat), dz = z1 - z0;
-      sub = fmtM(d) + (dz === dz && Math.abs(dz) >= 10 ? ` · ${dz > 0 ? '↑' : '↓'}${Math.round(Math.abs(dz))} m` : '');
+      sub = fmtM(d) + (dz === dz && Math.abs(dz) >= 10 ? ` · ${dz > 0 ? '↑' : '↓'}${fmtHeight(Math.abs(dz))}` : '');
     }
     txt.append(mk('b', '', p.name), mk('small', '', sub || `${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}`));
-    const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    arrow.setAttribute('viewBox', '0 0 24 24'); arrow.classList.add('arrow'); arrow.dataset.id = p.id;
-    arrow.innerHTML = '<path d="M12 3l6 16-6-4-6 4z" fill="currentColor"/>';
+    const arrow = mk('i', 'ic arrow'); arrow.dataset.icon = 'toward'; arrow.dataset.id = p.id; arrow.setAttribute('aria-hidden', 'true');
     const go = mk('button', 'btn go', 'Route'), share = mk('button', 'btn', 'Share'), edit = mk('button', 'btn', 'Edit');
     go.onclick = () => startRoute({ kind: 'place', lat: p.lat, lon: p.lon, name: p.name, id: p.id });
     share.onclick = () => sharePlace(p);
     edit.onclick = () => openPlaceForm(p, p);
-    row.append(ico, txt, arrow, go, share);
-    row.append(edit);
+    acts.append(go, share, edit);
+    row.append(ico, txt, arrow, acts);
     return row;
   }));
   syncArrows();
@@ -1182,7 +1263,7 @@ function showRouteSteps() {
   $('routeSum').textContent = `To ${R.target.name}: about ${fmtT(R.r.t)}, ${fmtM(R.r.len)}, hardest runs ${CLS_WORD[S.maxCls]}.`;
   $('routeSteps').replaceChildren(...R.r.legs.map((l, k) => {
     const li = mk('li', k === R.leg ? 'now' : '', legText(l));
-    const note = l.kind === 'lift' ? ` ${fmtM(l.len)}, ↑${Math.round(-l.drop)} m` : l.kind === 'traverse' ? ' over open ground, not a mapped run' : ` ${fmtM(l.len)}${l.drop > 10 ? `, ↓${Math.round(l.drop)} m` : ''}`;
+    const note = l.kind === 'lift' ? ` ${fmtM(l.len)}, ↑${fmtHeight(-l.drop)}` : l.kind === 'traverse' ? ' over open ground, not a mapped run' : ` ${fmtM(l.len)}${l.drop > 10 ? `, ↓${fmtHeight(l.drop)}` : ''}`;
     li.append(mk('small', '', note));
     return li;
   }));
@@ -1305,7 +1386,7 @@ const sceneVer = sc => (sc ? (sceneIds.get(sc) ?? (sceneIds.set(sc, ++sceneN), s
 
 function tick(now) {
   requestAnimationFrame(tick);
-  if (!S.source || !shader) return;
+  if (!S.source || !shader || !$('areaView').hidden) return;   // nothing to see behind the map viewer
   resize();
   if (S.mode === 'live' && orient.R) S.sensorR = orient.R;
   orient.hold = !!S.ride;   // on a lift the cabin and cable pull the compass: keep the heading it had
@@ -1437,8 +1518,11 @@ function cleanView() {
 }
 
 // A phone screenshot also leaves a clean copy in Photos: the view without menus, messages or buttons.
+// Only while the camera view is live; a screenshot of the map or any other screen saves nothing extra.
 function wireScreenshots() {
-  watchScreenshots(() => (S.source ? new Promise(done => {
+  const live = () => S.mode === 'live' && S.source && video.videoWidth && $('picker').hidden
+    && ($('dayPlayer')?.hidden ?? true) && $('areaView').hidden;
+  watchScreenshots(() => (live() ? new Promise(done => {
     const want = () => done(cleanView()); snapWant = want;
     setTimeout(() => { if (snapWant === want) { snapWant = null; done(null); } }, 1500);
   }) : null), {
@@ -1448,7 +1532,7 @@ function wireScreenshots() {
   });
 }
 
-// Beta feedback: notes and screenshots, opened as a new message in the phone's mail app.
+// Beta feedback: notes and screenshots, sent to support (through Resend in the iOS app, else the mail app).
 function wireFeedback() {
   const notes = $('fbNotes'), box = $('fbShots'), msg = $('fbMsg'), shots = [], snaps = [];
   const say = (text, cls = '') => { msg.textContent = text; msg.className = `legend ${cls}`; };
@@ -1480,10 +1564,10 @@ function wireFeedback() {
       const got = await new Promise((done, fail) => { const want = () => done(captureView()); snapWant = want; setTimeout(() => { if (snapWant === want) { snapWant = null; fail(new Error('the view is not drawing')); } }, 1500); });
       const n = snaps.length + 1;
       snaps.push(got.telemetry);
-      for (const c of [got.view, got.raw]) {
+      for (const [c, name] of [[got.view, `snapshot-${n}.jpg`], [got.raw, `snapshot-${n}-plain.jpg`]]) {
         if (!c) continue;
         const blob = await toJpeg(c);
-        if (blob) shots.push({ blob, url: URL.createObjectURL(blob), snap: n });
+        if (blob) shots.push({ blob, url: URL.createObjectURL(blob), snap: n, name });
       }
       say(`Snapshot ${n} added: the view without the menu, the plain ${S.mode === 'photo' ? 'photo' : 'camera frame'}, and the app's settings and readings.`, 'ok');
     } catch (e) { say(`Could not capture the view: ${e.message || e}`, 'bad'); }
@@ -1499,30 +1583,43 @@ function wireFeedback() {
     draw();
     say(bad ? `${bad} picture${bad > 1 ? 's' : ''} could not be read.` : files.length > room ? `Up to ${MAX_SHOTS} screenshots per message.` : '', bad ? 'bad' : '');
   };
-  $('fbSend').onclick = async () => {
+  const showPending = async () => {
+    const st = await feedbackStatus();
+    $('fbMail').hidden = !st.direct;          // without direct sending, Send already opens the mail app
+    $('fbSend').textContent = st.direct ? 'Send feedback' : 'Email feedback';
+    if (st.pending && !msg.textContent) say(`${st.pending} report${st.pending > 1 ? 's' : ''} waiting to send: ${st.pending > 1 ? 'they go' : 'it goes'} out once the phone is online.`);
+  };
+  const send = async mail => {
     if (!notes.value.trim() && !shots.length) { say('Add a note, a snapshot or a screenshot first.', 'bad'); notes.focus(); return; }
     debug();
-    const kept = new Set(shots.map(s => s.snap).filter(Boolean));
+    const kept = new Set(shots.map(s => s.snap).filter(Boolean)), version = document.querySelector('.ver')?.textContent || 'dev';
     const a = S.area, details = [
-      `version ${document.querySelector('.ver')?.textContent}`,
+      `version ${version}`,
       `mode ${S.mode || 'none'}  area ${a?.name || a?.id || 'none'}  screen ${innerWidth}x${innerHeight} @${devicePixelRatio}`,
       `status: ${$('statText').textContent}`,
       $('debug').textContent,
       navigator.userAgent,
-      // full readings, as data: one line per snapshot taken, then the state at sending
-      ...snaps.map((t, i) => (kept.has(i + 1) ? `snapshot ${i + 1}: ${JSON.stringify(t)}` : '')),
-      `at send: ${JSON.stringify(telemetry())}`,
     ].filter(Boolean).join('\n');
-    $('fbSend').disabled = true; say('Opening your mail app…');
+    // full readings, as data: the state at sending, then each snapshot still attached
+    const files = [{ filename: 'readings.json', text: JSON.stringify({ atSend: telemetry(), snapshots: snaps.map((t, i) => (kept.has(i + 1) ? { snapshot: i + 1, ...t } : null)).filter(Boolean) }, null, 1) }];
+    for (const b of [$('fbSend'), $('fbMail')]) b.disabled = true;
+    say($('fbMail').hidden || mail ? 'Opening your mail app…' : 'Sending…');
     try {
-      const r = await sendFeedback({ notes: notes.value, shots, details, version: document.querySelector('.ver')?.textContent || 'dev' });
-      if (r.sent === true) { clear(); say('Sent. Thank you.', 'ok'); }
+      const r = await sendFeedback({ notes: notes.value, shots, files, details, version, mail });
+      if (r.via === 'direct') { clear(); say('Sent. Thank you.', 'ok'); }
+      else if (r.via === 'queued') { clear(); say('No connection right now: the report is kept on the phone and goes out once it is online.', 'ok'); }
+      else if (r.sent === true) { clear(); say('Sent. Thank you.', 'ok'); }
       else if (r.sent === false) say('Not sent. Your notes are still here.');
       else if (r.dropped) say('A browser cannot attach pictures to an email: attach your screenshots in the mail app before sending.', 'bad');
       else say(r.via === 'share' ? 'Choose your mail app, and check the address before sending.' : 'Press Send in your mail app. Your notes stay here until you clear them.');
-    } catch (e) { say(`The mail app could not be opened: ${e.message || e}`, 'bad'); }
-    $('fbSend').disabled = false;
+    } catch (e) { say(`Not sent: ${e.message || e}`, 'bad'); }
+    for (const b of [$('fbSend'), $('fbMail')]) b.disabled = false;
   };
+  $('fbSend').onclick = () => send(false);
+  $('fbMail').onclick = () => send(true);
+  showPending();
+  // reports kept on the phone go out when the app is back online (the native side also tries by itself)
+  addEventListener('online', () => flushFeedback().then(showPending));
   // keep the panel above the on-screen keyboard where the page is not resized for it
   const vv = window.visualViewport;
   if (vv) {
@@ -1543,6 +1640,7 @@ function showTab(name) {
   for (const p of document.querySelectorAll('.pane')) p.hidden = p.dataset.pane !== name;
   if (name === 'maps') nearInfo();
   if (name === 'go') { listPlaces(); listAvoid(); showRouteSteps(); }
+  if (name === 'days') days?.show();
 }
 
 function wire() {
@@ -1586,6 +1684,12 @@ function wire() {
   $('cOutline').onchange = e => { S.opts.outline = e.target.checked; };
   const sheet = $('sheet');
   for (const b of $('tabs').children) b.onclick = () => showTab(b.dataset.tab);
+  const showUnits = () => { for (const b of $('units').children) b.setAttribute('aria-pressed', b.dataset.u === units()); };
+  for (const b of $('units').children) b.onclick = () => {
+    setUnits(b.dataset.u); showUnits();
+    listPlaces(); if (S.route) showRouteSteps();   // what is on screen now follows; labels redraw each frame
+  };
+  showUnits();
   $('more').onclick = () => { if (drawer.isOpen) drawer.close(); else drawer.open(); };
   // Full screen in a browser. Android browsers can be asked for it on a tap.
   // iPhone Safari generally cannot: there the app runs full screen only when it is
@@ -1604,15 +1708,19 @@ function wire() {
     } catch { /* stays in the browser window */ }
   };
   // A tap while the map is still loading shows on its button, and goes on once it is in.
-  const enter = async (fn, btn, early) => {
+  const enter = enterView = async (fn, btn, early) => {
     $('startErr').textContent = '';
     btn?.setAttribute('aria-busy', 'true');
     try {
       const first = early?.();   // permission prompts right away, not after the download
       if (!S.pack) await new Promise(res => S.pending.push(res));
       await fn(await first);
-      $('start').hidden = true; $('bar').hidden = false;
-    } catch (e) { $('startErr').textContent = e.message || String(e); }
+      const st = $('start');
+      st.classList.add('gone');   // fades out over the camera
+      setTimeout(() => { st.hidden = true; }, 450);
+      $('bar').hidden = false;
+      started();
+    } catch (e) { $('startErr').textContent = e.message || String(e); document.documentElement.classList.remove('auto'); }
     finally { btn?.removeAttribute('aria-busy'); }
   };
   $('goLive').onclick = () => {
@@ -1622,15 +1730,26 @@ function wire() {
     goFull();
     enter(() => setMode('live'), $('goLive'), async () => { await p; await openCamera(); });
   };
-  $('goDemo').onclick = () => { goFull(); enter(() => setMode('demo'), $('goDemo')); };
-  $('goPhoto').onclick = () => $('file').click();
+  // Once the view is up, and again when the app comes back on a later day: record runs today?
+  let isStarted = false;
+  const started = () => {
+    if (isStarted) return;
+    isStarted = true;
+    days.askToday();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) days.askToday(); });
+  };
   window.appReady = true;
-  // a tap made before this code arrived (index.html kept it); a photo picked then arrives through #file
+  // a tap made before this code arrived (index.html kept it)
   const early = window.earlyTap;
   window.earlyTap = null;
-  if (early === 'goLive' || early === 'goDemo') $(early).click();
-  $('file').onchange = e => { const f = e.target.files[0]; if (f) enter(() => loadPhoto(f), $('goPhoto')); e.target.value = ''; };
-  if ($('file').files[0]) $('file').onchange({ target: $('file') });   // picked before this code arrived
+  if (early === 'goLive') $(early).click();
+  // The app opens straight into the camera: the app runs the start for the page (a call from the
+  // app counts as a tap for motion access). If that fails, the start button shows instead.
+  else if (native && window.Capacitor?.PluginHeaders?.some(h => h.name === 'Launch')) {
+    window.nativeStart = () => { window.nativeStart = null; $('goLive').click(); };
+    window.Capacitor.nativePromise('Launch', 'start').catch(() => document.documentElement.classList.remove('auto'));
+  } else document.documentElement.classList.remove('auto');
+  $('file').onchange = e => { const f = e.target.files[0]; if (f) enter(() => loadPhoto(f)); e.target.value = ''; };
   for (const b of $('modes').children) b.onclick = async () => {
     try {
       if (b.dataset.mode === 'photo') $('file').click();
@@ -1648,6 +1767,15 @@ function wire() {
   $('addCancel').onclick = () => { S.adding = null; addState(null); };
   $('addStop').onclick = () => S.adding?.stop?.();
   $('getHere').onclick = () => { if (S.gps) proposeArea(boxAround(S.gps.lat, S.gps.lon, 14), `Map at ${S.gps.lat.toFixed(2)}, ${S.gps.lon.toFixed(2)}`); };
+  // Back after 15 minutes or more: the camera view opens on its widest lens again.
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', async () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (!hiddenAt || Date.now() - hiddenAt < WIDE_AFTER_MS) return;
+    wideNext = true;
+    if (S.mode !== 'live') return;
+    try { await openCamera(); resetAlignment(); syncZoom(); } catch (err) { status(`Could not open the camera: ${err.message || err}`, 'bad'); }
+  });
   $('lens').onchange = async e => {
     const id = e.target.value;
     try {
@@ -1863,6 +1991,7 @@ function wire() {
   addEventListener('resize', () => { S.demo.dirty = true; });
 }
 
+let enterView = null;   // wire()'s enter: leave the start screen for a view
 wire();
 syncFov();
 requestAnimationFrame(tick);
@@ -1870,7 +1999,7 @@ power.start();
 boot().then(() => {
   // URL switches for testing: ?demo&slope&outline&nosnow&alpha=0.4, ?photo=<url>
   const q = new URLSearchParams(location.search);
-  if (q.has('demo')) $('goDemo').click();
+  if (q.has('demo')) enterView(() => setMode('demo'));
   if (q.has('debug')) { drawer.open(); showTab(q.get('debug') || 'help'); }
   if (q.has('photo')) fetch(q.get('photo')).then(r => r.blob()).then(b => loadPhoto(b)).then(() => { $('start').hidden = true; $('bar').hidden = false; });
   if (q.has('slope')) $('shade').children[1].click();

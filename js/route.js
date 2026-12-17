@@ -7,6 +7,8 @@
 // TRAVERSE_MAX_DEG) bridges wider gaps; those legs are flagged as traverses.
 // Routes are the fastest by estimated time: lift rides plus skiing.
 
+import { fmtDist } from './units.js?v=1216.1736-8367805';
+
 export const JOIN_M = 40;             // ends this close count as connected
 export const TRAVERSE_M = 150;        // longest gap a traverse may bridge
 export const TRAVERSE_MAX_DEG = 25;   // steepest ground a traverse may cross
@@ -411,7 +413,7 @@ const LIFT_WORD = { cable_car: 'tram', gondola: 'gondola', mixed_lift: 'gondola'
 
 /** A leg in words: "Ride Collins lift", "Ski Mambo (blue)", "Traverse 120 m". */
 export function legText(l) {
-  const m = v => v >= 1000 ? `${(v / 1000).toFixed(1)} km` : `${Math.max(10, Math.round(v / 10) * 10)} m`;
+  const m = fmtDist;
   if (l.kind === 'lift') return `Ride ${l.name || 'the'} ${LIFT_WORD[l.type] || 'lift'}`.replace(/(lift|tram|gondola) (lift|tram|gondola)$/i, '$1');
   if (l.kind === 'run') return `Ski ${l.name || 'the unnamed run'} (${CLS_WORD[l.cls]})`;
   if (l.kind === 'traverse') return `Traverse ${m(l.len)}`;
