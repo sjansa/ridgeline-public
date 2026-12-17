@@ -1,36 +1,36 @@
 // main.js -- app shell: modes (camera / demo / photo), the frame loop, and
 // the alignment state that ties the sensors to the terrain model.
 
-import { buildPano, chainCrests, panoLook, D2R } from './terrain.js?v=1216.1736-8367805';
-import { loadPack, prepareFeatures, buildOwnership, buildSlope, SLOPE_SCALES, slopeColor, MAX_REACH } from './runs.js?v=1216.1736-8367805';
-import { Camera, IDENT, matMul, matT, rotFromYPR, yprFromRot, yawMat, pitchRollMat, orthonormalize } from './camera.js?v=1216.1736-8367805';
-import { analyzeFrame, alignModel, solveAlignment } from './align.js?v=1216.1736-8367805';
-import { renderSim } from './sim.js?v=1216.1736-8367805';
-import { PhotoPano, ALTA, minFn, clampView } from './photodemo.js?v=1216.1736-8367805';
-import { LiftRide } from './liftride.js?v=1216.1736-8367805';
-import { LIVE, ZOOMS, liveSolveOpts, applySolve, solveEvery, StandFollow, metersApart } from './live.js?v=1216.1736-8367805';
-import { Barometer } from './barometer.js?v=1216.1736-8367805';
-import { watchScreenshots, stack } from './screenshot.js?v=1216.1736-8367805';
-import { Drawer } from './drawer.js?v=1216.1736-8367805';
-import { ask } from './ask.js?v=1216.1736-8367805';
-import { Shader, buildScene, drawOverlay, aimLifts, sceneRoute, scenePlaces } from './render.js?v=1216.1736-8367805';
-import { buildNetwork, planRoute, routeProgress, legText, featKey, OFF_ROUTE_M, ARRIVED_M, CLS_WORD } from './route.js?v=1216.1736-8367805';
-import { ICONS, loadPlaces, savePlaces, newPlace, shareLinks, parseShare } from './places.js?v=1216.1736-8367805';
-import { startCamera, listCameras, cameraZoom, Orientation, watchPosition } from './sensors.js?v=1216.1736-8367805';
-import { photoLens, describeCamera, zoomSteps } from './lens.js?v=1216.1736-8367805';
-import { pickOnMap } from './mappick.js?v=1216.1736-8367805';
-import { relocate } from './relocate.js?v=1216.1736-8367805';
-import { parseExif } from './exif.js?v=1216.1736-8367805';
-import { PowerLog } from './power.js?v=1216.1736-8367805';
-import { loadCatalog, savedAreas, areaAt, openArea, saveBuilt, removeArea, storageUse } from './store.js?v=1216.1736-8367805';
-import { in3dep, nearRadius, tilesFor, tilesInBox, ensureTiles, haveTiles, nearGrid, saveBox, unpin, pinned, boxAround as nearBox, SAVE_KM, TILE_BYTES, ATTRIBUTION as NEAR_ATTRIBUTION } from './near.js?v=1216.1736-8367805';
-import { sendFeedback, feedbackStatus, flushFeedback, shrink, MAX_SHOTS } from './feedback.js?v=1216.1736-8367805';
-import { buildArea, checkBbox, estimate, bboxKm, AREA_MIN_KM, AREA_MAX_KM } from './build.js?v=1216.1736-8367805';
-import { initIcons } from './icons.js?v=1216.1736-8367805';
-import { useNativeLocation } from './geoloc.js?v=1216.1736-8367805';
-import { initDays } from './days.js?v=1216.1736-8367805';
-import { initAreaView } from './areaview.js?v=1216.1736-8367805';
-import { units, setUnits, fmtDist, fmtHeight } from './units.js?v=1216.1736-8367805';
+import { buildPano, chainCrests, panoLook, D2R } from './terrain.js?v=1216.1803-545b4b3';
+import { loadPack, prepareFeatures, buildOwnership, buildSlope, SLOPE_SCALES, slopeColor, MAX_REACH } from './runs.js?v=1216.1803-545b4b3';
+import { Camera, IDENT, matMul, matT, rotFromYPR, yprFromRot, yawMat, pitchRollMat, orthonormalize } from './camera.js?v=1216.1803-545b4b3';
+import { analyzeFrame, alignModel, solveAlignment } from './align.js?v=1216.1803-545b4b3';
+import { renderSim } from './sim.js?v=1216.1803-545b4b3';
+import { PhotoPano, ALTA, minFn, clampView } from './photodemo.js?v=1216.1803-545b4b3';
+import { LiftRide } from './liftride.js?v=1216.1803-545b4b3';
+import { LIVE, ZOOMS, liveSolveOpts, applySolve, solveEvery, StandFollow, metersApart } from './live.js?v=1216.1803-545b4b3';
+import { Barometer } from './barometer.js?v=1216.1803-545b4b3';
+import { watchScreenshots, stack } from './screenshot.js?v=1216.1803-545b4b3';
+import { Drawer } from './drawer.js?v=1216.1803-545b4b3';
+import { ask } from './ask.js?v=1216.1803-545b4b3';
+import { Shader, buildScene, drawOverlay, aimLifts, sceneRoute, scenePlaces } from './render.js?v=1216.1803-545b4b3';
+import { buildNetwork, planRoute, routeProgress, legText, featKey, OFF_ROUTE_M, ARRIVED_M, CLS_WORD } from './route.js?v=1216.1803-545b4b3';
+import { ICONS, loadPlaces, savePlaces, newPlace, shareLinks, parseShare } from './places.js?v=1216.1803-545b4b3';
+import { startCamera, listCameras, cameraZoom, Orientation, watchPosition } from './sensors.js?v=1216.1803-545b4b3';
+import { photoLens, describeCamera, zoomSteps } from './lens.js?v=1216.1803-545b4b3';
+import { pickOnMap } from './mappick.js?v=1216.1803-545b4b3';
+import { relocate } from './relocate.js?v=1216.1803-545b4b3';
+import { parseExif } from './exif.js?v=1216.1803-545b4b3';
+import { PowerLog } from './power.js?v=1216.1803-545b4b3';
+import { loadCatalog, savedAreas, areaAt, openArea, saveBuilt, removeArea, storageUse } from './store.js?v=1216.1803-545b4b3';
+import { in3dep, nearRadius, tilesFor, tilesInBox, ensureTiles, haveTiles, nearGrid, saveBox, unpin, pinned, boxAround as nearBox, SAVE_KM, TILE_BYTES, ATTRIBUTION as NEAR_ATTRIBUTION } from './near.js?v=1216.1803-545b4b3';
+import { sendFeedback, feedbackStatus, flushFeedback, shrink, MAX_SHOTS } from './feedback.js?v=1216.1803-545b4b3';
+import { buildArea, checkBbox, estimate, bboxKm, AREA_MIN_KM, AREA_MAX_KM } from './build.js?v=1216.1803-545b4b3';
+import { initIcons } from './icons.js?v=1216.1803-545b4b3';
+import { useNativeLocation } from './geoloc.js?v=1216.1803-545b4b3';
+import { initDays } from './days.js?v=1216.1803-545b4b3';
+import { initAreaView } from './areaview.js?v=1216.1803-545b4b3';
+import { units, setUnits, fmtDist, fmtHeight } from './units.js?v=1216.1803-545b4b3';
 
 // Standard icons (~/.claude/app-dev.md, Icons): meaning -> SF Symbol (iOS app) and Material Symbol (web, Android)
 const ICON_MAP = {

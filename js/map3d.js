@@ -6,12 +6,20 @@
 // from straight down) and the frame's size (fw, fh, pixels). At tilt 0 it looks straight down and
 // the scale at the ground (z0) matches the flat map's.
 
-import { relief } from './mappick.js?v=1216.1736-8367805';
-import { CLASS_COLOR } from './runs.js?v=1216.1736-8367805';
+import { relief } from './mappick.js?v=1216.1803-545b4b3';
+import { CLASS_COLOR } from './runs.js?v=1216.1803-545b4b3';
 
 const RUN_COLOR = c => (c === 3 || c === 4 ? '#ff5a4a' : CLASS_COLOR[c] || '#8a8f98');
 const LIFT_COLOR = '#b98cff';
-const MAX_VERTS_SIDE = 450;       // mesh resolution: about 30 m between vertices on a 10 m grid
+const MAX_VERTS_SIDE = 450;       // the video's mesh: about 30 m between vertices on a 10 m grid
+const MAX_VERTS = 2.2e6;          // the viewer's and AR's: every 10 m cell up to about 15 x 15 km, every other one beyond
+
+/** Every how many cells the detailed mesh (viewer, AR) takes a point. */
+export function fineStep(g) {
+  let s = 1;
+  while (Math.ceil(g.cols / s) * Math.ceil(g.rows / s) > MAX_VERTS) s++;
+  return s;
+}
 export const MAX_TILT = 65 * Math.PI / 180;
 
 const VS = `#version 300 es
@@ -68,7 +76,8 @@ export function areaTexture(g, prep, { runs = true, lifts = true, strong = false
   return tc;
 }
 
-/** null where WebGL2 is not available. look: see areaTexture; block: true gives the map sides, as a solid piece. */
+/** null where WebGL2 is not available. look: see areaTexture; block: true gives the map sides, as a solid piece;
+ *  fine: true builds the detailed mesh (fineStep), with a lighter one to draw while moving. */
 export function make3d(grid, prep, mE, mN, look = {}) {
   const cv = document.createElement('canvas');
   const gl = cv.getContext('webgl2', { antialias: true, preserveDrawingBuffer: true });
@@ -92,7 +101,7 @@ class Map3D {
     this.loc = Object.fromEntries(['eye', 'rt', 'up', 'fw', 'scr', 'size', 'nf', 'tex', 'haze', 'fog'].map(n => [n, gl.getUniformLocation(pg, n)]));
 
     // the mesh: every step-th cell, positions in meters from the grid's west/north corner
-    const g = grid, step = Math.max(1, Math.ceil(Math.max(g.cols, g.rows) / MAX_VERTS_SIDE));
+    const g = grid, step = look.fine ? fineStep(g) : Math.max(1, Math.ceil(Math.max(g.cols, g.rows) / MAX_VERTS_SIDE));
     const nc = Math.floor((g.cols - 1) / step) + 1, nr = Math.floor((g.rows - 1) / step) + 1;
     const rim = look.block ? 2 * (nc + nr) - 4 : 0;       // the sides: a top and a bottom vertex for each on the edge
     const pos = new Float32Array((nc * nr + 2 * rim) * 3), uv = new Float32Array((nc * nr + 2 * rim) * 2);
@@ -106,7 +115,18 @@ class Map3D {
     const idx = new Uint32Array(((nc - 1) * (nr - 1) + rim) * 6);
     for (let r = 0, j = 0; r < nr - 1; r++) for (let k = 0; k < nc - 1; k++) {
       const a = r * nc + k, b = a + 1, c = a + nc, d = c + 1;
-      idx.set([a, c, b, b, c, d], j); j += 6;
+      idx[j++] = a; idx[j++] = c; idx[j++] = b; idx[j++] = b; idx[j++] = c; idx[j++] = d;
+    }
+    // the lighter one: every other point of the same vertices (the last row and column always, so it reaches the sides)
+    let light = null;
+    if (look.fine) {
+      const every2 = n => { const a = []; for (let i = 0; i < n - 1; i += 2) a.push(i); a.push(n - 1); return a; };
+      const C = every2(nc), R = every2(nr);
+      light = new Uint32Array((C.length - 1) * (R.length - 1) * 6);
+      for (let r = 0, j = 0; r < R.length - 1; r++) for (let k = 0; k < C.length - 1; k++) {
+        const a = R[r] * nc + C[k], b = R[r] * nc + C[k + 1], c = R[r + 1] * nc + C[k], d = R[r + 1] * nc + C[k + 1];
+        light[j++] = a; light[j++] = c; light[j++] = b; light[j++] = b; light[j++] = c; light[j++] = d;
+      }
     }
     if (rim) {
       const edge = [];
@@ -126,14 +146,16 @@ class Map3D {
         idx.set([a, a + 1, b, b, a + 1, b + 1], ((nc - 1) * (nr - 1) + i) * 6);
       });
     }
-    this.count = idx.length;
+    this.count = idx.length; this.rimCount = rim * 6; this.lightCount = light ? light.length : 0;
     this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao);
     const buf = (data, name, n) => {
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
       const l = gl.getAttribLocation(pg, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, 0, 0);
     };
     buf(pos, 'pos', 3); buf(uv, 'uv', 2);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx.byteLength + (light ? light.byteLength : 0), gl.STATIC_DRAW);
+    gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, idx);
+    if (light) gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, idx.byteLength, light);
 
     this.tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, this.tex);
@@ -210,8 +232,8 @@ class Map3D {
     return { lon: this.lon0 + (c.eye[0] + s * dir[0]) / this.mE, lat: this.lat0 + (c.eye[1] + s * dir[1]) / this.mN };
   }
 
-  /** Draw the terrain for view v into this.cv at W x H CSS pixels (times dpr). Returns the canvas. */
-  render(v, W, H, dpr = 1) {
+  /** Draw the terrain for view v into this.cv at W x H CSS pixels (times dpr); light: the lighter mesh, if there is one. Returns the canvas. */
+  render(v, W, H, dpr = 1, light = false) {
     const gl = this.gl, cv = this.cv, pw = Math.round(W * dpr), ph = Math.round(H * dpr);
     if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
     const c = this.camera(v), L = this.loc;
@@ -224,7 +246,10 @@ class Map3D {
     gl.uniform2f(L.nf, Math.max(5, c.D * 0.02), c.D * 40);
     gl.uniform3fv(L.haze, HAZE); gl.uniform2f(L.fog, c.D * 2, c.D * 9);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.tex); gl.uniform1i(L.tex, 0);
-    gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0);
+    if (light && this.lightCount) {
+      gl.drawElements(gl.TRIANGLES, this.lightCount, gl.UNSIGNED_INT, this.count * 4);
+      if (this.rimCount) gl.drawElements(gl.TRIANGLES, this.rimCount, gl.UNSIGNED_INT, (this.count - this.rimCount) * 4);
+    } else gl.drawElements(gl.TRIANGLES, this.count, gl.UNSIGNED_INT, 0);
     return cv;
   }
 }

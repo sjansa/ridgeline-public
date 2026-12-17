@@ -1,15 +1,15 @@
 // areaview.js -- look over a saved map area: the terrain in 3D with its runs, lifts and names, to
 // drag, zoom, turn and tilt; and on iPhones with ARKit, the same model set on a table (AreaARPlugin.swift).
 
-import { make3d, MAX_TILT, areaTexture } from './map3d.js?v=1216.1736-8367805';
-import { CLASS_COLOR } from './runs.js?v=1216.1736-8367805';
-import { wireMapGestures } from './mapgest.js?v=1216.1736-8367805';
-import { fmtHeight } from './units.js?v=1216.1736-8367805';
-import { tell } from './ask.js?v=1216.1736-8367805';
+import { make3d, MAX_TILT, areaTexture, fineStep } from './map3d.js?v=1216.1803-545b4b3';
+import { CLASS_COLOR } from './runs.js?v=1216.1803-545b4b3';
+import { wireMapGestures } from './mapgest.js?v=1216.1803-545b4b3';
+import { fmtHeight } from './units.js?v=1216.1803-545b4b3';
+import { tell } from './ask.js?v=1216.1803-545b4b3';
 
 const D2R = Math.PI / 180;
 const START_TILT = 50 * D2R;
-const AR_SIDE = 400;          // the AR model's mesh: vertices along its longer side
+const SETTLE_MS = 160;        // after the last movement: draw the full mesh again
 const AR_RUN_NAMES = 80;      // run names sent to the AR model, longest runs first
 const LABEL = { lift: '#dcc8ff', peak: '#ffffff', run: c => (c === 3 || c === 4 ? '#ffb3aa' : c === 1 ? '#9be8b0' : c === 2 ? '#a9ccff' : '#d5dade') };
 
@@ -42,7 +42,7 @@ const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 32768)
  * of the north edge, z meters above base.
  */
 export function arModel({ grid: g, prep, name }, layers) {
-  const mE = g.cellE / g.dx, mN = g.cellN / g.dy, step = Math.max(1, Math.ceil(Math.max(g.cols, g.rows) / AR_SIDE));
+  const mE = g.cellE / g.dx, mN = g.cellN / g.dy, step = fineStep(g);
   const cols = Math.floor((g.cols - 1) / step) + 1, rows = Math.floor((g.rows - 1) / step) + 1;
   const z = new Float32Array(cols * rows);
   let base = Infinity;
@@ -56,7 +56,7 @@ export function arModel({ grid: g, prep, name }, layers) {
     // how much of the picture the mesh spans (the last cells may not make a whole step)
     u: (cols - 1) * step / (g.cols - 1), v: (rows - 1) * step / (g.rows - 1),
     heights: b64(new Uint8Array(heights.buffer)),
-    picture: areaTexture(g, prep, { runs: layers.runs, lifts: false, strong: true }, 2048).toDataURL('image/jpeg', 0.88).split(',')[1],
+    picture: areaTexture(g, prep, { runs: layers.runs, lifts: false, strong: true }, 4096).toDataURL('image/jpeg', 0.88).split(',')[1],
     lifts: layers.lifts ? prep.lifts.map(l => l.pts.map((p, i) => [p, l.z[i]]).filter(([p], i, a) => (i % 3 === 0 || i === a.length - 1) && g.contains(p[1], p[0])).flatMap(([p, h]) => xyz(p[0], p[1], h))).filter(a => a.length >= 6) : [],
     labels: keep.map(l => { const [x, y, h] = xyz(l.lat, l.lon, l.z); return { kind: l.kind, text: l.text, color: l.color, x, y, z: h, len: Math.round(l.len) }; }),
     names: layers.names,
@@ -73,7 +73,14 @@ export function initAreaView({ $, freeCamera, onClose }) {
   const el = $('areaView'), cv = el.querySelector('canvas');
   let a = null, queued = false;        // the open area: {data, m3, labels, layers, view, fitK, mE, mN, z0, busy}
 
+  let moving = false, settle = 0;
   const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; draw(); }); } };
+  /** Redraw for a movement: the lighter mesh until it stops. */
+  const redrawMoving = () => {
+    moving = true; clearTimeout(settle);
+    settle = setTimeout(() => { moving = false; redraw(); }, SETTLE_MS);
+    redraw();
+  };
   /** The part of the screen clear of the bars, where the view is centered. */
   function frame() {
     const W = cv.clientWidth, H = cv.clientHeight;
@@ -106,7 +113,7 @@ export function initAreaView({ $, freeCamera, onClose }) {
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     const g = cv.getContext('2d'), c = a.m3.camera(v);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.drawImage(a.m3.render(v, W, H, dpr), 0, 0, W, H);
+    g.drawImage(a.m3.render(v, W, H, dpr, moving), 0, 0, W, H);
     if (!a.layers.names) return;
     g.font = '600 12px Barlow, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
     const taken = [];
@@ -123,7 +130,7 @@ export function initAreaView({ $, freeCamera, onClose }) {
       g.fillStyle = l.color; g.fillText(text, x, y);
     }
   }
-  function build() { a.m3 = make3d(a.data.grid, a.data.prep, a.mE, a.mN, { runs: a.layers.runs, lifts: a.layers.lifts, strong: true, block: true }); }
+  function build() { a.m3 = make3d(a.data.grid, a.data.prep, a.mE, a.mN, { runs: a.layers.runs, lifts: a.layers.lifts, strong: true, block: true, fine: true }); }
 
   function move(from, to, scale, turn) {
     const V = a.view, g = a.data.grid, r = V.rot;
@@ -133,12 +140,12 @@ export function initAreaView({ $, freeCamera, onClose }) {
     V.cy = Math.min(g.north, Math.max(g.south, V.cy + (-dx * Math.sin(r) + dy * Math.cos(r)) / a.mN));
     V.k = Math.min(a.fitK * 1.6, Math.max(0.8, V.k / scale));
     V.rot = (r + turn) % (2 * Math.PI);
-    redraw();
+    redrawMoving();
   }
   function tilt(t) {
     a.view.tilt = Math.min(MAX_TILT, Math.max(0, t));
     $('avTilt').value = Math.round(a.view.tilt / D2R);
-    redraw();
+    redrawMoving();
   }
   const forget = wireMapGestures(cv, {
     on: () => !!a && !a.busy,
