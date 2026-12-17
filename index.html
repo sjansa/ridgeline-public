@@ -231,6 +231,8 @@
   #dayPlayer.trim .dpBar, #dayPlayer.trim .dpWith { display: none; }
   .dpTop { position: absolute; top: calc(var(--st) + 8px); left: 12px; right: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .dpTop b { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; padding: 10px 14px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); font-size: 15px; }
+  .dpTop .x { background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  #avNote { display: block; color: var(--dim); font-weight: 500; font-size: 12px; }
   .dpWith { position: absolute; top: calc(var(--st) + 62px); left: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
   .dpWith .btn { min-height: 38px; padding: 4px 12px; border-radius: 19px; background: var(--panel); font-size: 14px; }
   .dpWith .btn[aria-pressed="true"] { border-color: #4fd1ff; color: #4fd1ff; }
@@ -305,7 +307,7 @@
 <video id="video" playsinline muted></video>
 
 <div id="top">
-  <div id="status" class="chip"><span class="dot"></span><b id="statMode">Demo</b><span id="statText">Loading terrain…</span><span class="ver">1216.1803-545b4b3</span></div>
+  <div id="status" class="chip"><span class="dot"></span><b id="statMode">Demo</b><span id="statText">Loading terrain…</span><span class="ver">1216.1843-d863677</span></div>
 </div>
 
 <div id="legend" hidden>
@@ -547,7 +549,7 @@
       <p>Skiing and snowboarding are dangerous. You are responsible for your own decisions and safety. The app is provided "as is", without warranty of any kind, and to the fullest extent the law allows its makers are not liable for any injury, loss or damage arising from its use.</p>
       <p>Privacy: camera pictures are processed on your phone and are never uploaded. Your location is used on your phone to choose a map and place the overlay. The map for setting a photo's spot loads satellite or topographic pictures of the area on screen from Esri or OpenTopoMap. The map for choosing an area to download is Apple's, and its runs and lifts are pictures of the area on screen from OpenSnowMap. When you download a map area, the outline of that area (and any place name you search for) is sent to the map servers that supply the data.</p>
       <p>Ridgeline is not affiliated with, sponsored by or endorsed by any ski resort. Resort, lift and run names belong to their owners and are used only to identify them.</p>
-      <p id="copyright">© 2026 Ridgeline. All rights reserved. Version <span class="ver">1216.1803-545b4b3</span></p>
+      <p id="copyright">© 2026 Ridgeline. All rights reserved. Version <span class="ver">1216.1843-d863677</span></p>
     </details>
   </div>
 </div>
@@ -579,7 +581,7 @@
 </div>
 <div id="areaView" hidden>
   <canvas></canvas>
-  <div class="dpTop"><b id="avTitle"></b><button class="x" id="avClose" aria-label="Close"><i class="ic" data-icon="close" aria-hidden="true"></i></button></div>
+  <div class="dpTop"><b><span id="avTitle"></span><small id="avNote"></small></b><button class="x" id="avClose" aria-label="Close"><i class="ic" data-icon="close" aria-hidden="true"></i></button></div>
   <div class="dfBar" id="avBar">
     <div class="seg" id="avLayers" role="group" aria-label="Show"><button data-l="runs" aria-pressed="true">Runs</button><button data-l="lifts" aria-pressed="true">Lifts</button><button data-l="names" aria-pressed="true">Names</button></div>
     <label class="dfTilt">Tilt<input id="avTilt" type="range" min="0" max="65" value="50"></label>
@@ -639,10 +641,10 @@
   <div id="startLoad" role="status"><i class="busy"></i><span>Loading…</span></div>
   <p id="a2hs" hidden><b>For full screen on iPhone:</b> tap Share <i class="ic" data-icon="share" aria-hidden="true"></i> in Safari, choose "Add to Home Screen", then open Ridgeline from its icon. Safari itself cannot hide its address bar for a web page.</p>
   <p id="startErr" role="alert"></p>
-  <p style="font-size:12px">The camera view needs location, camera and motion access. Camera pictures never leave your phone.<br>Version <span class="ver">1216.1803-545b4b3</span></p>
+  <p style="font-size:12px">The camera view needs location, camera and motion access. Camera pictures never leave your phone.<br>Version <span class="ver">1216.1843-d863677</span></p>
 </div>
 <input id="file" class="offscreen" type="file" accept="image/jpeg,image/*">
 <input id="fbFile" class="offscreen" type="file" accept="image/*" multiple>
-<script type="module" src="js/main.js?v=1216.1803-545b4b3"></script>
+<script type="module" src="js/main.js?v=1216.1843-d863677"></script>
 </body>
 </html>

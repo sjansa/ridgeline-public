@@ -14,9 +14,9 @@
 // caller passes that radius; nearGrid() pieces the tiles in hand into one grid
 // of that radius around the viewer, filling any gap from the 10 m map.
 
-import { Grid } from './terrain.js?v=1216.1803-545b4b3';
-import { decodeLerc1 } from './lerc1.js?v=1216.1803-545b4b3';
-import { getFile, putFile, delFile } from './store.js?v=1216.1803-545b4b3';
+import { Grid } from './terrain.js?v=1216.1843-d863677';
+import { decodeLerc1 } from './lerc1.js?v=1216.1843-d863677';
+import { getFile, putFile, delFile } from './store.js?v=1216.1843-d863677';
 
 const URL3DEP = 'https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage';
 export const ATTRIBUTION = '1 m terrain: USGS 3D Elevation Program.';
@@ -201,6 +201,27 @@ export function nearGrid(lat, lon, r, fallback) {
 
 /** All of these tiles are in memory (holes and no-data tiles count as in hand). */
 export const haveTiles = list => list.every(([ty, tx]) => mem.has(key(ty, tx)) || failed.get(key(ty, tx)) > Date.now() - 60e3);
+
+/** The tiles on the device that touch a [west, south, east, north] box: [{id, west, south, east, north}]. */
+export async function savedTiles([w, s, e, n]) {
+  await loadIndex();
+  const out = [];
+  for (const k of Object.keys(index)) {
+    const m = /^near\/(-?\d+)_(-?\d+)$/.exec(k);
+    if (!m) continue;
+    const ty = +m[1], tx = +m[2], W = colsAt((ty + 0.5) * TILE) * STEP, H = ROWS * STEP;
+    const t = { id: k, west: tx * W, south: ty * H, east: (tx + 1) * W, north: (ty + 1) * H };
+    if (t.west < e && t.east > w && t.south < n && t.north > s) out.push(t);
+  }
+  return out;
+}
+/** One of them, read from the device: adds {cols, rows, step (degrees), data (Uint16, row 0 north), unit, nodata}. null if gone or empty. */
+export async function readTile(t) {
+  const buf = await getFile(t.id).catch(() => null);
+  if (!buf) return null;
+  const { C, data } = decode(buf, Math.round(t.south / (ROWS * STEP)));
+  return data && { ...t, cols: C + 1, rows: ROWS + 1, step: STEP, data, unit: UNIT, nodata: NODATA };
+}
 
 // ------------------------------------------------------- saving ahead of time
 

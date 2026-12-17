@@ -7,7 +7,7 @@
 // TRAVERSE_MAX_DEG) bridges wider gaps; those legs are flagged as traverses.
 // Routes are the fastest by estimated time: lift rides plus skiing.
 
-import { fmtDist } from './units.js?v=1216.1803-545b4b3';
+import { fmtDist } from './units.js?v=1216.1843-d863677';
 
 export const JOIN_M = 40;             // ends this close count as connected
 export const TRAVERSE_M = 150;        // longest gap a traverse may bridge

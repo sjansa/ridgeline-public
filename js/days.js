@@ -2,14 +2,14 @@
 // GPS on the web), the days kept on the phone, the Days tab (today, calendar, season, all time),
 // the replay, the video, the CSV and the share file. docs/RUNS_PLAN.md.
 
-import { wireMapGestures } from './mapgest.js?v=1216.1803-545b4b3';
+import { wireMapGestures } from './mapgest.js?v=1216.1843-d863677';
 import { segmentDay, dayTotals, addTotals, seasonOf, hemisphere, localDate, toCsv, packDays, unpackDays,
-  videoTimeline, smoothTrack, APP_NAME, SHARE_EXT } from './runlog.js?v=1216.1803-545b4b3';
-import { units, fmtHeight, fmtKm, fmtSpeed } from './units.js?v=1216.1803-545b4b3';
-import { DayPlayer, drawCard, TRACK_COLORS } from './player.js?v=1216.1803-545b4b3';
-import { MAX_TILT } from './map3d.js?v=1216.1803-545b4b3';
-import { getFile, putFile, delFile } from './store.js?v=1216.1803-545b4b3';
-import { ask, tell } from './ask.js?v=1216.1803-545b4b3';
+  videoTimeline, smoothTrack, APP_NAME, SHARE_EXT } from './runlog.js?v=1216.1843-d863677';
+import { units, fmtHeight, fmtKm, fmtSpeed } from './units.js?v=1216.1843-d863677';
+import { DayPlayer, drawCard, TRACK_COLORS } from './player.js?v=1216.1843-d863677';
+import { MAX_TILT } from './map3d.js?v=1216.1843-d863677';
+import { getFile, putFile, delFile } from './store.js?v=1216.1843-d863677';
+import { ask, tell } from './ask.js?v=1216.1843-d863677';
 
 const ARMED_KEY = 'ridgeline.track';     // the day tracking is on for (it is asked again each day)
 const ASKED_KEY = 'ridgeline.trackAsked';

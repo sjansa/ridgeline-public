@@ -7,7 +7,7 @@
 // compass direction at each knot and the height of the level line there.
 // The knots were fitted offline by matching the photo's skyline to the terrain.
 
-import { D2R } from './terrain.js?v=1216.1803-545b4b3';
+import { D2R } from './terrain.js?v=1216.1843-d863677';
 
 /**
  * Alta, Albion Basin, 17 February 2023.

@@ -5,7 +5,7 @@
 //
 // A fix: { t (ms since 1970), lat, lon, acc (m), alt? (GPS m), spd? (m/s, from the phone), baro? (m, relative) }.
 
-import { LiftRide } from './liftride.js?v=1216.1803-545b4b3';
+import { LiftRide } from './liftride.js?v=1216.1843-d863677';
 
 export const APP_NAME = 'Ridgeline';                            // may change before release: everything shown follows this
 export const SHARE_EXT = APP_NAME.toLowerCase();                // the share file's extension

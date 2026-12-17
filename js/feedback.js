@@ -5,7 +5,7 @@
 // build without the Resend key, the Android app and the web version open the phone's mail app (or a
 // mailto: link) instead, and the tester presses Send.
 
-import { APP_NAME } from './runlog.js?v=1216.1803-545b4b3';
+import { APP_NAME } from './runlog.js?v=1216.1843-d863677';
 
 export const FEEDBACK_EMAIL = 'support@lstsoftware-llc.com';
 export const MAX_SHOTS = 6;

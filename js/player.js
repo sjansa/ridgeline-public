@@ -3,10 +3,10 @@
 // in-app player (slider, play) and the video (videoTimeline; portrait, landscape or square, framed
 // by the user: moved, zoomed and turned) share it.
 
-import { relief } from './mappick.js?v=1216.1803-545b4b3';
-import { CLASS_COLOR } from './runs.js?v=1216.1803-545b4b3';
-import { trackAt, APP_NAME } from './runlog.js?v=1216.1803-545b4b3';
-import { make3d } from './map3d.js?v=1216.1803-545b4b3';
+import { relief } from './mappick.js?v=1216.1843-d863677';
+import { CLASS_COLOR } from './runs.js?v=1216.1843-d863677';
+import { trackAt, APP_NAME } from './runlog.js?v=1216.1843-d863677';
+import { make3d } from './map3d.js?v=1216.1843-d863677';
 
 const D2R = Math.PI / 180;
 const RUN_COLOR = c => (c === 3 || c === 4 ? '#ff5a4a' : CLASS_COLOR[c] || '#8a8f98');

@@ -3,7 +3,7 @@
 // the viewpoint follows GPS. Taken from Moonshot's live view, which held the ridges
 // better in the field. No DOM.
 
-import { matMul, pitchRollMat, orthonormalize } from './camera.js?v=1216.1803-545b4b3';
+import { matMul, pitchRollMat, orthonormalize } from './camera.js?v=1216.1843-d863677';
 
 export const LIVE = {
   SOLVE_MS: 900,            // skyline match this often while looking for a lock...

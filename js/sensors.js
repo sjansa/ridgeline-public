@@ -13,9 +13,9 @@
 // align.js removes what is left. hold = true keeps the offset as it is (on a lift: the
 // steel of a tram cabin or the cable pulls the compass).
 
-import { D2R } from './terrain.js?v=1216.1803-545b4b3';
-import { matMul, yawMat } from './camera.js?v=1216.1803-545b4b3';
-import { isBackCamera } from './lens.js?v=1216.1803-545b4b3';
+import { D2R } from './terrain.js?v=1216.1843-d863677';
+import { matMul, yawMat } from './camera.js?v=1216.1843-d863677';
+import { isBackCamera } from './lens.js?v=1216.1843-d863677';
 
 export async function startCamera(video, deviceId) {
   const stream = await navigator.mediaDevices.getUserMedia({
